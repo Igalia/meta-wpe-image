@@ -1,5 +1,6 @@
 [Unit] 
 Description=Check wayland-1 socket exists
+DefaultDependencies=no
 RequiresMountsFor=/run/user/1000
 Requires=weston.service
 After=weston.service
