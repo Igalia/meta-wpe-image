@@ -4,7 +4,8 @@
       "CMDLINE_CMA",
       "GLIBC_GENERATE_LOCALES",
       "LIBCPLUSPLUS",
-      "SDK_EXTRA_TOOLS"
+      "SDK_EXTRA_TOOLS",
+      "WEBKIT_GIT_URI"
     ]
   }
 }

@@ -1,7 +1,8 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 SRCBRANCH:class-devupstream = "main"
-SRC_URI:class-devupstream = "git://github.com/WebKit/WebKit.git;protocol=https;branch=${SRCBRANCH}"
+WEBKIT_GIT_URI ?= "git://github.com/WebKit/WebKit.git;protocol=https"
+SRC_URI:class-devupstream = "${WEBKIT_GIT_URI};branch=${SRCBRANCH}"
 # nooelint: oelint.vars.autorev oelint.append.protvars.SRCREV
 SRCREV:class-devupstream = "${AUTOREV}"
 

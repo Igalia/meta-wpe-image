@@ -30,5 +30,5 @@ runs:
           version: 11
         local_conf_header:
           webkit-local-repo: |
-            SRC_URI:class-devupstream:pn-wpewebkit = "git://${repo};protocol=file;branch=\${SRCBRANCH}"
+            WEBKIT_GIT_URI:pn-wpewebkit = "git://${repo};protocol=file"
         EOT
