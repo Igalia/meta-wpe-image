@@ -53,6 +53,9 @@ runs:
         cd ~
         tar -xf yocto-meta-wpe-image-${{ inputs.repo_release }}.tar
         rm -rf ~/yocto-meta-wpe-image-${{ inputs.repo_release }}.tar
+    - uses: ./.github/actions/webkit-sync
+      with:
+        dir: ~/yocto-meta-wpe-image-${{ inputs.repo_release }}
     - name: Build
       shell: bash
       run:  |
@@ -64,8 +67,6 @@ runs:
         export PATH=$PATH:~/.local/bin
 
         cd ~/yocto-meta-wpe-image-${{ inputs.repo_release }}
-        cp /kas-local.yml ~/yocto-meta-wpe-image-${{ inputs.repo_release }}/
-
         ulimit -n 4096
         # Map the "reproducible" input onto a kas fragment. The choice values are the
         # fragment basenames, and "no" adds nothing. Unknown values fail loudly rather
@@ -84,7 +85,7 @@ runs:
         MAX_RETRIES=5
         for i in $(seq 1 $MAX_RETRIES); do
             echo "Attempt $i to fetch sources for $IMAGE..."
-            if kas shell kas/demos-image-${{ inputs.machine }}.yml:kas/common/wpe-${{ inputs.wpe_version }}.yml${REPRODUCIBLE_FRAGMENT}:kas/common/buildhistory.yml:kas-local.yml -c "bitbake ${{ inputs.target }} --runall=fetch"; then
+            if kas shell kas/demos-image-${{ inputs.machine }}.yml:kas/common/wpe-${{ inputs.wpe_version }}.yml${REPRODUCIBLE_FRAGMENT}:kas/common/buildhistory.yml:.github/kas/builder.yml:kas-webkit.yml -c "bitbake ${{ inputs.target }} --runall=fetch"; then
                 echo "All sources fetched successfully."
                 break
             fi
@@ -97,7 +98,7 @@ runs:
         done
 
         kas shell \
-            kas/demos-image-${{ inputs.machine }}.yml:kas/common/wpe-${{ inputs.wpe_version }}.yml${REPRODUCIBLE_FRAGMENT}:kas/common/buildhistory.yml:kas-local.yml \
+            kas/demos-image-${{ inputs.machine }}.yml:kas/common/wpe-${{ inputs.wpe_version }}.yml${REPRODUCIBLE_FRAGMENT}:kas/common/buildhistory.yml:.github/kas/builder.yml:kas-webkit.yml \
             -c "buildhistory-collect-srcrevs -a > ../../srcrev_${{ inputs.target }}_${{ inputs.machine }}.inc"
         diff -u meta-wpe-distro/conf/include/srcrev_${{ inputs.target }}_${{ inputs.machine }}.inc srcrev_${{ inputs.target }}_${{ inputs.machine }}.inc || true
     - name: Upload buildhistory-collect-srcrevs.inc artifact

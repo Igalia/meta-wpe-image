@@ -1,0 +1,34 @@
+# Move the main branch of the runner's WebKit clone to the last commit of the
+# previous day, so every build of the day uses the same commit, and write the
+# kas-webkit.yml fragment that makes wpewebkit fetch from that clone.
+inputs:
+  dir:
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Sync WebKit
+      shell: bash
+      run:  |
+        repo=~/git/WebKit
+        [ -d "${repo}" ] || git clone https://github.com/WebKit/WebKit.git "${repo}"
+        cd "${repo}"
+
+        # Jobs on the same runner share the clone.
+        exec 9> "${repo}.lock"
+        flock 9
+        git fetch origin main
+        hash=$(git rev-list -1 --before="$(date -u +%F)T00:00:00Z" origin/main)
+        git checkout -f -B main "${hash}"
+
+        echo "::notice::WebKit main: $(git log -1 --format='%H %s')"
+        echo "WebKit main: \`$(git log -1 --format='%H %s')\`" >> "${GITHUB_STEP_SUMMARY}"
+
+        cat > ${{ inputs.dir }}/kas-webkit.yml <<EOT
+        header:
+          version: 11
+        local_conf_header:
+          webkit-local-repo: |
+            SRC_URI:class-devupstream:pn-wpewebkit = "git://${repo};protocol=file;branch=\${SRCBRANCH}"
+        EOT
