@@ -1,0 +1,11 @@
+header:
+  version: 11
+
+local_conf_header:
+  custom-number-threads: |
+    BB_NUMBER_THREADS = "12"
+    PARALLEL_MAKE = "-j 20"
+
+  custom-downloads: |
+    SSTATE_DIR = "/share/yocto/sstate-cache/${@d.getVar('LAYERSERIES_CORENAMES').replace(' ', '_')}"
+    DL_DIR = "/share/yocto/downloads/${@d.getVar('LAYERSERIES_CORENAMES').replace(' ', '_')}"
