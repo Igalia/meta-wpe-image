@@ -13,6 +13,8 @@ inputs:
     default: 'nightly'
   reproducible:
     default: 'no'
+  clean:
+    default: 'none'
 
 runs:
   using: 'composite'
@@ -56,6 +58,26 @@ runs:
         cd ~
         tar -xf yocto-meta-wpe-image-${{ inputs.repo_release }}.tar
         rm -rf ~/yocto-meta-wpe-image-${{ inputs.repo_release }}.tar
+    - name: Clean the caches
+      if: inputs.clean != 'none'
+      shell: bash
+      run:  |
+        # The jobs of a run on the same runner clean only once.
+        exec 9> /share/yocto/.clean.lock
+        flock 9
+        stamp=/share/yocto/.cleaned-${{ github.run_id }}
+        [ -e "${stamp}" ] && exit 0
+        case "${{ inputs.clean }}" in
+            sstate) dirs="sstate-cache" ;;
+            downloads) dirs="downloads" ;;
+            all) dirs="sstate-cache downloads" ;;
+            *) echo "Unknown clean input: '${{ inputs.clean }}'" >&2; exit 1 ;;
+        esac
+        for d in ${dirs}; do
+            echo "Removing /share/yocto/${d}/${{ inputs.repo_release }}"
+            rm -rf "/share/yocto/${d}/${{ inputs.repo_release }}"
+        done
+        touch "${stamp}"
     - uses: ./.github/actions/webkit-sync
       with:
         dir: ~/yocto-meta-wpe-image-${{ inputs.repo_release }}
