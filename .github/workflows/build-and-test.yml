@@ -33,6 +33,16 @@ on:
           - 'no'
           - reproducible-core
           - reproducible-all
+      clean:
+        description: 'Remove the sstate cache and/or the downloads before the build'
+        required: true
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - sstate
+          - downloads
+          - all
 
 # Opt into Node.js 24 for actions (avoids deprecation warning)
 env:
@@ -129,6 +139,7 @@ jobs:
           repo_release: ${{ matrix.yocto_rel }}
           s3_storage: ${S3_STORAGE}
           wpe_version: ${{ matrix.wpe_version }}
+          clean: ${{ github.event.inputs.clean || 'none' }}
           # Deliberately unpinned: buildhistory-collect-srcrevs reports the SRCREV
           # each recipe actually used, so running this job with the locks applied
           # would regenerate the pins it was given and never track upstream.
@@ -163,6 +174,7 @@ jobs:
           repo_release: ${{ matrix.yocto_rel }}
           s3_storage: ${S3_STORAGE}
           wpe_version: ${{ matrix.wpe_version }}
+          clean: ${{ github.event.inputs.clean || 'none' }}
           reproducible: ${{ needs.define-matrix.outputs.reproducible }}
 
   test:
